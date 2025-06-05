@@ -14,9 +14,16 @@ from src.core.models.model_base import Base
 from src.main import main_app
 from tests.insert_data_in_tables import insert_data
 
-test_db_url = "postgresql+asyncpg://test:test@{:s}:5432/test".format(
-    settings.db.db_host
+from config_test import (
+    DB_HOST_TEST,
+    DB_NAME_TEST,
+    DB_PASS_TEST,
+    DB_PORT_TEST,
+    DB_USER_TEST,
 )
+
+
+test_db_url = f"postgresql+asyncpg://{DB_USER_TEST}:{DB_PASS_TEST}@{DB_HOST_TEST}:{DB_PORT_TEST}/{DB_NAME_TEST}"
 
 
 test_engin = create_async_engine(test_db_url, poolclass=NullPool, echo=False)

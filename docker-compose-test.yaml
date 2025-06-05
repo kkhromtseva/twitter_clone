@@ -1,0 +1,12 @@
+services:
+  test_db:
+    container_name: test_db
+    image: postgres
+    environment:
+      POSTGRES_DB: twitter_test_db
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: test_password
+    ports:
+      - "5433:5432"
+    networks:
+      - twitter_network

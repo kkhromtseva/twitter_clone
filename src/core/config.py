@@ -57,7 +57,7 @@ class DBSettings(BaseSettings):
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
-        env_file=(".env", ".test.env"),
+        env_file=".env",
         case_sensitive=False,
     )
     db: DBSettings = DBSettings()
