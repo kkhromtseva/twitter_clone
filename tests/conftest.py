@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import (
     async_sessionmaker,
     create_async_engine,
 )
-from src.core.config import settings
+#from src.core.config import settings
 from src.core.models.db_helper import db_helper
 from src.core.models.model_base import Base
 from src.main import main_app
@@ -53,8 +53,8 @@ async def prepare_database():
         await insert_data(conn)
         await conn.commit()
     yield
-    async with test_engin.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
+    #async with test_engin.begin() as conn:
+    #    await conn.run_sync(Base.metadata.drop_all)
 
 @pytest_asyncio.fixture(scope="session")
 async def ac() -> AsyncGenerator[AsyncClient, None]:
@@ -66,3 +66,5 @@ async def ac() -> AsyncGenerator[AsyncClient, None]:
         base_url="http://test",
     ) as async_test_client:
         yield async_test_client
+
+

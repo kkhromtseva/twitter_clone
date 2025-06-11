@@ -1,12 +1,15 @@
 services:
   test_db:
     container_name: test_db
+    build:
+      dockerfile: Dockerfile.test
+    stop_signal: SIGTERM
     image: postgres
     environment:
       POSTGRES_DB: twitter_test_db
       POSTGRES_USER: test_user
       POSTGRES_PASSWORD: test_password
     ports:
-      - "5433:5432"
+      - "5000:5000"
     networks:
       - twitter_network
