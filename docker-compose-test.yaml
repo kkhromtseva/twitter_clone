@@ -10,6 +10,6 @@ services:
       POSTGRES_USER: test_user
       POSTGRES_PASSWORD: test_password
     ports:
-      - "5000:5000"
+      - "5433:5432"
     networks:
       - twitter_network
