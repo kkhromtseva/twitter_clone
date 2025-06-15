@@ -10,7 +10,7 @@ from src.core.models.db_helper import db_helper
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # после первого запуска проекта, закомментировать или удалить эту строчку
-    #await create_tables()
+    await create_tables()
     yield
     await db_helper.dispose()
 

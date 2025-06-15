@@ -1,15 +1,47 @@
 services:
-  test_db:
-    container_name: test_db
+  app:
+    container_name: clone_twitter_app_container
     build:
-      dockerfile: Dockerfile.test
+      context: .
+      dockerfile: Dockerfile
     stop_signal: SIGTERM
+    volumes:
+      - ./static:/home/static
+    ports:
+      - "8000:8000"
+    env_file:
+      - src/.test.env
+    depends_on:
+      - pg
+    networks:
+      - twitter_network
+
+  nginx:
+    container_name: clone_twitter_nginx_container
+    image: nginx
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./static:/usr/share/nginx/html
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - pg
+      - app
+    networks:
+      - twitter_network
+  pg:
+    container_name: test_db
     image: postgres
     environment:
       POSTGRES_DB: twitter_test_db
       POSTGRES_USER: test_user
       POSTGRES_PASSWORD: test_password
     ports:
-      - "5433:5432"
+      - "5432:5432"
     networks:
       - twitter_network
+
+networks:
+  twitter_network:
+    driver: bridge

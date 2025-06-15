@@ -3,7 +3,7 @@ services:
     container_name: clone_twitter_app_container
     build:
       context: .
-      dockerfile: Dockerfile.prod
+      dockerfile: Dockerfile
     stop_signal: SIGTERM
     volumes:
       - ./static:/home/static
