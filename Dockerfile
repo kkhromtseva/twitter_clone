@@ -1,16 +1,16 @@
-FROM python:3.10-slim
-WORKDIR /home
-ENV POSTGRES_HOST_AUTH_METHOD=md5
-COPY requirements.txt src/
-RUN pip install --upgrade pip
-RUN pip install -r /home/src/requirements.txt
+FROM python:3.10-alpine
 
+COPY requirements.txt /tmp/requirements.txt
 
-COPY src src/
-COPY tests tests/
-COPY static static/
-COPY pytest.ini /home
+RUN pip install -r /tmp/requirements.txt
 
-EXPOSE 8000
+COPY src/ /app/src/
 
-CMD ["fastapi", "run", "src/main.py", "--host", "0.0.0.0", "--port", "8000"]
+COPY tests/ /app/tests/
+
+COPY pyproject.toml /app/
+
+WORKDIR /app
+
+# Запуск тестов и FastAPI приложения
+CMD pytest -vv tests; uvicorn src.main:app --reload --host 0.0.0.0 --port 8000

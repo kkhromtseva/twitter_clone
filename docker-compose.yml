@@ -1,0 +1,77 @@
+services:
+
+  test_db:
+    image: postgres:16.2
+    container_name: test_db
+    environment:
+      - POSTGRES_USER=test_user
+      - POSTGRES_PASSWORD=test_password
+      - POSTGRES_DB=postgres
+    ports:
+      - '5433:5432'
+    networks:
+      - web_app
+
+  production_db:
+    image: postgres:16.2
+    container_name: production_db
+    command:
+      - "postgres"
+      - "-c"
+      - "log_destination=stderr"
+      - "-c"
+      - "logging_collector=on"
+      - "-c"
+      - "log_directory=logs"
+    environment:
+      - POSTGRES_USER=username
+      - POSTGRES_PASSWORD=password
+      - POSTGRES_DB=postgres
+    ports:
+      - '5432:5432'
+    depends_on:
+      - test_db
+    volumes:
+      - ./db/:/var/lib/postgresql/data
+    networks:
+      - web_app
+
+  nginx_server:
+    container_name: nginx
+    image: nginx
+    volumes:
+       - ./src/nginx.conf:/etc/nginx/nginx.conf:ro
+       - ./static:/usr/share/nginx/html
+       - medias:/usr/share/nginx/html/static/images
+    restart: always
+    ports:
+      - 80:80
+    depends_on:
+      - production_db
+      - test_db
+    networks:
+      - web_app
+
+  app:
+    container_name: fastapi_app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - medias:/app/src/medias
+      - ./logs:/app/logs
+    stop_signal: SIGKILL
+    ports:
+      - 8000:8000
+    depends_on:
+      - nginx_server
+    networks:
+      - web_app
+
+volumes:
+  medias: {}
+
+networks:
+  web_app:
+    name: web_app
+    driver: bridge
